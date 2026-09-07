@@ -1,10 +1,3 @@
-"""First-run prompt and automatic ROM loading for the DECtalk DTC-01 driver.
-
-This module looks for the DECtalk firmware directly inside the NVDA add-on's 
-ROMS folder path, logs discovered firmwares, and initializes the synthesizer 
-seamlessly.
-"""
-
 import os
 import subprocess
 import globalPluginHandler
@@ -41,7 +34,7 @@ except Exception:
 _promptedThisSession = False
 
 def _getCustomRomPath():
-	"""Returns the fixed path inside the user's NVDA addons roaming directory."""
+	"""Returns the fixed path inside the user's NVDA addons roaming directory for dectalk-text-to-speech."""
 	try:
 		import globalVars
 		base = globalVars.appArgs.configPath
@@ -50,8 +43,8 @@ def _getCustomRomPath():
 		if not appdata:
 			return ""
 		base = os.path.join(appdata, "nvda")
-	# Target: C:\Users\<user>\AppData\Roaming\nvda\addons\dectalkDtc01\ROMS\dectalk
-	return os.path.join(base, "addons", "dectalkDtc01", "ROMS", "dectalk")
+	# Target: C:\Users\<user>\AppData\Roaming\nvda\addons\dectalk-text-to-speech\ROMS\dectalk
+	return os.path.join(base, "addons", "dectalk-text-to-speech", "ROMS", "dectalk")
 
 def _openFolder(path):
 	try:
@@ -89,10 +82,10 @@ def _logFirmwareStatus():
 	try:
 		ensureConfigSpec()
 		import config
-		if CONFIG_SECTION := "dectalkDtc01":
-			if CONFIG_SECTION not in config.conf:
-				config.conf[CONFIG_SECTION] = {}
-			config.conf[CONFIG_SECTION]["romDir"] = targetPath
+		CONFIG_SECTION = "dectalkDtc01"
+		if CONFIG_SECTION not in config.conf:
+			config.conf[CONFIG_SECTION] = {}
+		config.conf[CONFIG_SECTION]["romDir"] = targetPath
 	except Exception:
 		log.error("DTC-01: Could not set config romDir programmatically", exc_info=True)
 
@@ -108,7 +101,7 @@ def _logFirmwareStatus():
 		log.info(f"DTC-01 SUCCESS: Found firmware version(s): [{names}] in path: {targetPath}")
 		return True
 	else:
-		log.warning(f"DTC-01 WARNING: No valid firmware found in {targetPath}. Please place your ROM files there.")
+		log.info(f"DTC-01 INFO: No valid firmware found in {targetPath} yet.")
 		return False
 
 def _showFirstRunPrompt(romDir):
@@ -143,9 +136,8 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			os.makedirs(_getCustomRomPath(), exist_ok=True)
 			hasFirmware = _logFirmwareStatus()
 			
-			if not hasFirmware and not _promptedThisSession:
-				_promptedThisSession = True
-				_showFirstRunPrompt(_getCustomRomPath())
+			# Startup pe koi pop-up alert ya warning error nahi aayegi, 
+			# yeh sirf silently folder create karega aur check karega.
 		except Exception:
 			log.error("DTC-01: Initialization failed", exc_info=True)
 

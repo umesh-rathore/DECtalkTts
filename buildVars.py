@@ -7,7 +7,7 @@ addon_info = AddonInfo(
 	addon_summary=_("dectalk tts for nvda"),
 	addon_description=_("""this addon provides a DECtalk speech synthesizer direct into nvda.
 no hardware and rom files are required."""),
-	addon_version="1.0",
+	addon_version="1.1",
 	addon_changelog=_("initial release"),
 	addon_author="Umesh rathore <umeshrathore897@gmail.com>",
 	addon_url="https://github.com/umesh-rathore/DECtalkTts",
